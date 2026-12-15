@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>murmuration — a million starlings on your GPU</title>
+    <meta
+      name="description"
+      content="A million starlings flocking in real time on your GPU, in raw WebGPU and hand-written WGSL. Move your cursor: you're the hawk."
+    />
+    <meta name="theme-color" content="#0b1130" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://lukietoo.github.io/murmuration/" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23262c62'/%3E%3Cstop offset='.65' stop-color='%23b35f73'/%3E%3Cstop offset='1' stop-color='%23f6b77f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23s)'/%3E%3Cpath fill='%2310132a' d='M5 29c9-6 18-6 25 5 1-1.5 3-1.5 4 0 7-11 16-11 25-5-8-1-15 2-21 10l-3 6-3-6C20 31 13 28 5 29z'/%3E%3C/svg%3E"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="murmuration" />
+    <meta property="og:url" content="https://lukietoo.github.io/murmuration/" />
+    <meta property="og:title" content="murmuration — a million starlings on your GPU" />
+    <meta property="og:description" content="A million starlings flocking in real time on your GPU. You're the hawk." />
+    <meta property="og:image" content="https://lukietoo.github.io/murmuration/media/poster.jpg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:image:alt" content="A dark, smoky cloud of starlings against a dusk sky, parting around a hawk." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="murmuration — a million starlings on your GPU" />
+    <meta name="twitter:description" content="A million starlings flocking in real time on your GPU. You're the hawk." />
+    <meta name="twitter:image" content="https://lukietoo.github.io/murmuration/media/poster.jpg" />
+    <meta name="twitter:image:alt" content="A dark, smoky cloud of starlings against a dusk sky, parting around a hawk." />
+
+    <style>
+      /* First paint, before the stylesheet arrives: already dusk, never a white flash. */
+      html {
+        background: #0b1130;
+      }
+      noscript p {
+        margin: 40vh 24px 0;
+        color: #f4efe8;
+        font: 18px/1.4 "Iowan Old Style", Palatino, Georgia, serif;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="flock"
+      role="img"
+      aria-label="A murmuration of starlings at dusk. Move the pointer to fly the hawk they flee from."
+    ></canvas>
+    <noscript><p>murmuration needs JavaScript to fly a million starlings on your GPU.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
