@@ -7,13 +7,16 @@ import { create, globals } from 'webgpu';
 
 Object.assign(globalThis, globals);
 
+// Dawn's instance must outlive every device it created: if V8 collects it, the next
+// mapAsync/onSubmittedWorkDone crashes the worker inside InstanceBase::ProcessEvents.
+let gpuInstance: GPU | undefined;
 let devicePromise: Promise<GPUDevice | null> | null = null;
 
 export function getDevice(): Promise<GPUDevice | null> {
   if (!devicePromise) {
     devicePromise = (async () => {
       try {
-        const gpu = create([]);
+        const gpu = (gpuInstance = create([]));
         const adapter = await gpu.requestAdapter();
         if (!adapter) return null;
         const device = await adapter.requestDevice({
@@ -34,6 +37,11 @@ export function getDevice(): Promise<GPUDevice | null> {
     })();
   }
   return devicePromise;
+}
+
+/** The Dawn instance behind getDevice(), kept reachable for the life of the process. */
+export function gpuInstanceForTests(): GPU | undefined {
+  return gpuInstance;
 }
 
 /** Compile WGSL and return error/warning strings (empty array = clean). */
