@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-15T18:35:28.320Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "device": "",
+    "description": ""
+  },
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "devicePixelRatio": 1,
+  "capacity": 1048576,
+  "timestampQuery": true,
+  "warmupS": 2,
+  "measureS": 4,
+  "rows": [
+    {
+      "count": 16384,
+      "frames": 241,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSimMs": 0.49,
+      "medianRenderMs": 2
+    },
+    {
+      "count": 65536,
+      "frames": 242,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "medianSimMs": 0.81,
+      "medianRenderMs": 2.23
+    },
+    {
+      "count": 262144,
+      "frames": 241,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSimMs": 2.78,
+      "medianRenderMs": 3.31
+    },
+    {
+      "count": 524288,
+      "frames": 223,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSimMs": 4.55,
+      "medianRenderMs": 3.07
+    },
+    {
+      "count": 1048576,
+      "frames": 241,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "medianSimMs": 7.63,
+      "medianRenderMs": 4.71
+    }
+  ]
+}
