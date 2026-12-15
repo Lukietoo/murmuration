@@ -1,0 +1,25 @@
+{
+  "name": "murmuration",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "license": "MIT",
+  "description": "A million starlings flocking on your GPU. Be the hawk.",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@webgpu/types": "^0.1.74",
+    "gifenc": "^1.0.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^4.1.12",
+    "webgpu": "^0.6.2"
+  },
+  "private": true,
+  "type": "module"
+}
