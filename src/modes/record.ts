@@ -8,18 +8,22 @@ import { nextFrame, type Scene } from './scene';
 const FIXED_DT = 1 / 60;
 /** Slow and fixed: a gentle, repeatable drift of the view. */
 const ORBIT_SPEED = 0.02;
-/** Sim frames before capture starts, so the flock has formed and the hawk is mid-hunt. */
-const WARMUP_FRAMES = 120;
+/** Sim frames before capture starts (8 s), so the seeded blob has unfolded into a murmuration. */
+const WARMUP_FRAMES = 480;
 
 const VIDEO_TYPES = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
 const VIDEO_SECONDS = 12;
-const VIDEO_BITS_PER_SECOND = 8_000_000;
+const VIDEO_BITS_PER_SECOND = 3_000_000;
 
 const GIF_SECONDS = 6;
 /** Keep every 3rd 60 Hz frame: 20 fps. */
 const GIF_STRIDE = 3;
 /** Frames, spread across the clip, that the global palette is quantized from. */
 const GIF_PALETTE_SAMPLES = 6;
+/** 4x4 Bayer matrix: ordered dither hides the sky's palette bands and, being regular, stays compressible. */
+const BAYER_4X4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+/** Dither amplitude in 8-bit steps: about one palette step across the dusk gradient. */
+const GIF_DITHER = 12;
 
 /** ~4 s of simulation before the still is taken. */
 const POSTER_FRAMES = 240;
@@ -119,6 +123,7 @@ async function recordGif(scene: Scene, canvas: HTMLCanvasElement, say: Say) {
   const palette = quantize(samplePixels(frames, GIF_PALETTE_SAMPLES), 256);
   const gif = GIFEncoder();
   for (const [i, rgba] of frames.entries()) {
+    ditherInPlace(rgba, width);
     gif.writeFrame(applyPalette(rgba, palette), width, height, {
       palette: i === 0 ? palette : undefined,
       delay: (GIF_STRIDE * 1000) / 60,
@@ -154,6 +159,18 @@ function samplePixels(frames: readonly Uint8ClampedArray[], samples: number): Ui
     offset += f.length;
   }
   return out;
+}
+
+/** Offset each pixel by its Bayer threshold so palette mapping trades bands for a fine, even pattern. */
+function ditherInPlace(rgba: Uint8ClampedArray, width: number): void {
+  for (let p = 0, i = 0; i < rgba.length; p++, i += 4) {
+    const x = p % width;
+    const y = (p - x) / width;
+    const offset = (BAYER_4X4[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * GIF_DITHER;
+    rgba[i] += offset;
+    rgba[i + 1] += offset;
+    rgba[i + 2] += offset;
+  }
 }
 
 function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
