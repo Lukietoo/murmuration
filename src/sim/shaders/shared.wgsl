@@ -43,12 +43,16 @@ const PROBE_MAX_NEIGHBORS: u32 = 64u;
 const NO_BIRD: u32 = 0xffffffffu;
 
 // X-ray probe: one highlighted bird and what the neighbor search did for it this step.
+// Integrate writes each bird back at its sorted index, so `index` and the neighbor
+// indices below address the *post-step* pos/vel buffers: the renderer reads current
+// positions from posBuffer instead of the (one step old) copies stored here.
 struct Probe {
   id: u32,          // persistent id of the probe bird (NO_BIRD = none)
   index: u32,       // its index in the state buffers after this step
   candidates: u32,  // birds examined across its 27 neighbor cells
   used: u32,        // neighbors that actually influenced it (<= maxNeighbors)
-  pos: vec4f,       // xyz = probe position; w = 1 if valid
+  pos: vec4f,       // xyz = probe position at search time; w = 1 if valid
   cell: vec4f,      // xyz = world min corner of the probe's own cell; w = cellSize
-  neighbors: array<vec4f, PROBE_MAX_NEIGHBORS>, // first `used` entries: xyz = neighbor position, w = 1
+  // First `used` entries: xyz = neighbor position at search time, w = f32(state-buffer index).
+  neighbors: array<vec4f, PROBE_MAX_NEIGHBORS>,
 }
