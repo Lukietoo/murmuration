@@ -1,4 +1,5 @@
 import { githubLink, h, titleBlock } from './ui/dom';
+import { recordingControls } from './ui/recording';
 
 export type FallbackReason = 'unsupported' | 'failed';
 
@@ -22,25 +23,33 @@ export function showFallback(reason: FallbackReason): void {
   video.muted = true;
   video.defaultMuted = true;
   video.loop = true;
-  video.autoplay = true;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  video.autoplay = !motion.matches;
+  video.preload = motion.matches ? 'metadata' : 'auto';
   video.playsInline = true;
   video.poster = mediaUrl('poster.jpg');
   video.src = mediaUrl('fallback.mp4');
-  // Without a playable file, drop the element rather than risk a broken-video placeholder.
-  video.addEventListener('error', () => video.remove());
+  const toggle = h('button', { class: 'toggle fallback-play', type: 'button' }, 'Play recording');
+  const note = h('p', { role: 'status' }, NOTES[reason]);
+  const controls = recordingControls(video, toggle, motion);
+  // Without a playable file, show the poster and an honest status, not a broken control.
+  video.addEventListener('error', () => {
+    video.remove();
+    toggle.hidden = true;
+    note.textContent = 'Recording unavailable. Try Chrome, Edge or Safari 26+ for the live simulation.';
+  });
 
   const root = h(
     'div',
     { class: 'fallback' },
     video,
     titleBlock('a million starlings, flocking on the GPU'),
-    h('p', { class: 'panel note' }, NOTES[reason]),
+    h('div', { class: 'panel note' }, note, toggle),
     githubLink(),
   );
   root.style.setProperty('--poster', `url("${mediaUrl('poster.jpg')}")`);
   document.body.append(root);
-  // Blocked autoplay (e.g. iOS Low Power Mode) just leaves the poster showing.
-  video.play().catch(() => undefined);
+  controls.start();
 }
 
 /** The GPU device was lost mid-flight (driver reset, sleep, eviction): offer a reload. */

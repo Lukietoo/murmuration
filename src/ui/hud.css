@@ -494,7 +494,14 @@ body {
   position: absolute;
 }
 
+.fallback .title {
+  box-sizing: border-box;
+  max-width: min(340px, calc(100vw - var(--left) - var(--right) - 44px));
+  width: fit-content;
+}
+
 .fallback .note {
+  box-sizing: border-box;
   left: 50%;
   bottom: var(--bottom);
   width: max-content;
@@ -504,6 +511,20 @@ body {
   transform: translateX(-50%);
   color: var(--ink-dim);
   text-align: center;
+}
+
+.fallback .note p {
+  margin: 0;
+}
+
+.fallback .note .fallback-play {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+.fallback .note .fallback-play[hidden] {
+  display: none;
 }
 
 .fallback > .icon-link {
