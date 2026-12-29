@@ -12,6 +12,7 @@ export interface HudOptions {
   /** Any slider interaction, even one that doesn't change the value (it ends auto-tuning). */
   onSliderTouched(): void;
   onXray(): void;
+  onPause(): void;
 }
 
 /** Stats text changes at most this often; faster just reads as flicker. */
@@ -29,6 +30,7 @@ export class Hud {
   private readonly stats: HTMLElement;
   private readonly hint: HTMLElement;
   private readonly xrayButton: HTMLButtonElement;
+  private readonly pauseButton: HTMLButtonElement;
   private readonly caption: HTMLElement;
   private readonly fields: Record<keyof XrayCaption, HTMLElement>;
   private readonly stops: number[];
@@ -85,6 +87,8 @@ export class Hud {
       ...(touch ? [] : [h('kbd', {}, 'X')]),
     );
     this.xrayButton.addEventListener('click', () => options.onXray());
+    this.pauseButton = h('button', { class: 'toggle live-pause', type: 'button', 'aria-label': 'Pause flock', 'aria-keyshortcuts': 'Space' }, 'pause');
+    this.pauseButton.addEventListener('click', () => options.onPause());
 
     this.stats = h('div', { class: 'panel stats' });
 
@@ -98,6 +102,7 @@ export class Hud {
         'div',
         { class: 'panel controls' },
         h('label', { class: 'count' }, h('span', { class: 'label' }, 'birds'), h('span', { class: 'track' }, this.slider, ticks), this.readout),
+        this.pauseButton,
         this.xrayButton,
         githubLink(),
       ),
@@ -125,6 +130,11 @@ export class Hud {
     this.slider.style.setProperty('--fill', `${p * 100}%`);
     this.slider.setAttribute('aria-valuetext', `${formatCount(count)} birds`);
     this.readout.value = formatCompact(count);
+  }
+
+  setPaused(paused: boolean): void {
+    this.pauseButton.textContent = paused ? 'play' : 'pause';
+    this.pauseButton.setAttribute('aria-label', paused ? 'Play flock' : 'Pause flock');
   }
 
   setXray(on: boolean): void {

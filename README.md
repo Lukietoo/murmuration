@@ -11,8 +11,9 @@ seconds and an autopilot hawk takes over. Drag the slider from 1,000 to 1,048,57
 **X** to see how the neighbor search works.
 
 Needs a browser with WebGPU: Chrome or Edge, Safari 26+, or Firefox where it ships WebGPU. Anything
-else gets a recording of the simulation instead of a blank page. The recording can be paused or
-played manually; it starts paused when the device requests reduced motion.
+else gets a recording of the simulation instead of a blank page. Both live and recorded views have
+a pause/play control and start paused when the device requests reduced motion; Space also toggles
+playback in the live view.
 
 ## What you're looking at
 

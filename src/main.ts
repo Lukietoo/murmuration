@@ -152,7 +152,8 @@ function runLive(gpu: Gpu, scene: Scene, canvas: HTMLCanvasElement, options: Liv
   const touch = matchMedia('(pointer: coarse)').matches;
   const tuner = options.autoTune ? new AutoTune({ capacity: gpu.capacity, start: scene.count }) : null;
   const meter = new FrameMeter();
-  let paused = false;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches;
   let xrayOn = false;
   /** Linear 0..1 progress of the X-ray crossfade; eased when handed to the renderer. */
   let xrayMix = 0;
@@ -170,13 +171,25 @@ function runLive(gpu: Gpu, scene: Scene, canvas: HTMLCanvasElement, options: Liv
     }
   };
 
+  const setPaused = (next: boolean): void => {
+    if (next === paused) return;
+    paused = next;
+    hud.setPaused(paused);
+    if (!paused) tuner?.resettle();
+  };
+  const onMotion = (): void => {
+    // Honor a new reduced-motion request without restarting deliberately paused visitors.
+    if (motion.matches) setPaused(true);
+  };
   const hud = new Hud(document.body, {
     capacity: gpu.capacity,
     touch,
     onCount: (count) => scene.setCount(count),
     onSliderTouched: () => tuner?.stop(),
     onXray: toggleXray,
+    onPause: () => setPaused(!paused),
   });
+  hud.setPaused(paused);
   hud.setCount(scene.count);
   hud.setProbe(null, scene.count);
   scene.onProbe = (probe) => hud.setProbe(probe, scene.count);
@@ -205,8 +218,7 @@ function runLive(gpu: Gpu, scene: Scene, canvas: HTMLCanvasElement, options: Liv
         // Space on a focused button or link should press it, not pause the flock.
         if (e.target instanceof Element && e.target.closest('button, a')) return;
         e.preventDefault();
-        paused = !paused;
-        if (!paused) tuner?.resettle();
+        setPaused(!paused);
         break;
     }
   };
@@ -263,12 +275,14 @@ function runLive(gpu: Gpu, scene: Scene, canvas: HTMLCanvasElement, options: Liv
     canvas.removeEventListener('click', onClick);
     window.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVisibility);
+    motion.removeEventListener('change', onMotion);
     hud.destroy();
   };
 
   canvas.addEventListener('click', onClick);
   window.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', onVisibility);
+  motion.addEventListener('change', onMotion);
   raf = requestAnimationFrame(tick);
   return stop;
 }

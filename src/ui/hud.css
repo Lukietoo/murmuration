@@ -438,6 +438,11 @@ body {
     gap: 10px;
   }
 
+  .live-pause {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
   .count {
     flex: 1;
     min-width: 0;
