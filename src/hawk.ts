@@ -300,6 +300,17 @@ export class Hawk {
       if (!this.touches.delete(e.pointerId)) return;
       this.lastInput = this.clock; // the idle countdown starts when the last finger lifts
     };
+    // Switching apps or losing focus can swallow pointerup/cancel. Start
+    // the normal idle handoff so a stale finger cannot hold the hawk forever.
+    const releaseTouches = (): void => {
+      if (!this.touches.size) return;
+      this.touches.clear();
+      this.lastInput = this.clock;
+    };
+    const doc = surface.ownerDocument;
+    const onVisibility = (): void => {
+      if (doc.hidden) releaseTouches();
+    };
     // iOS Safari still pinch-zooms the page through gesture events; touch-action alone doesn't stop it.
     const noZoom = (e: Event): void => e.preventDefault();
 
@@ -307,13 +318,20 @@ export class Hawk {
     surface.addEventListener('pointerdown', down);
     surface.addEventListener('pointerup', up);
     surface.addEventListener('pointercancel', up);
-    document.addEventListener('gesturestart', noZoom);
+    surface.addEventListener('lostpointercapture', up);
+    doc.defaultView?.addEventListener('blur', releaseTouches);
+    doc.addEventListener('visibilitychange', onVisibility);
+    doc.addEventListener('gesturestart', noZoom);
     return () => {
       surface.removeEventListener('pointermove', move);
       surface.removeEventListener('pointerdown', down);
       surface.removeEventListener('pointerup', up);
       surface.removeEventListener('pointercancel', up);
-      document.removeEventListener('gesturestart', noZoom);
+      surface.removeEventListener('lostpointercapture', up);
+      doc.defaultView?.removeEventListener('blur', releaseTouches);
+      doc.removeEventListener('visibilitychange', onVisibility);
+      doc.removeEventListener('gesturestart', noZoom);
+      releaseTouches();
     };
   }
 }
