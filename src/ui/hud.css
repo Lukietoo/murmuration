@@ -463,8 +463,14 @@ body {
     font-size: 11px;
   }
 
+  /* The X-ray readout takes the floating hint's place above the bar. */
+  .hud:has(.caption[data-on]) .hint {
+    visibility: hidden;
+  }
+
   .hud .caption {
     position: absolute;
+    top: auto;
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
     bottom: calc(100% + 10px);

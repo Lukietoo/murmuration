@@ -68,6 +68,18 @@ def main():
                 page.wait_for_timeout(500)
                 assert page.get_by_role("button", name="Play flock").is_visible()
                 assert "paused" in stats.inner_text()
+                if mobile:
+                    xray = page.get_by_role("button", name="X-ray view")
+                    xray.tap()
+                    caption = page.locator(".caption[data-on]")
+                    caption.wait_for()
+                    box = caption.bounding_box()
+                    assert 0 <= box["y"] and box["y"] + box["height"] <= page.locator(".hud").bounding_box()["y"]
+                    last_line = caption.locator("p").last.bounding_box()
+                    assert last_line["y"] + last_line["height"] <= box["y"] + box["height"]
+                    assert not page.locator(".hint").is_visible()
+                    xray.tap()
+                    assert xray.get_attribute("aria-pressed") == "false"
                 assert not errors, errors
                 page.close()
                 print(f"{width}px: live WebGPU pause/play, reduced-motion, {'touch and held canvas' if mobile else 'keyboard'} passed", flush=True)
