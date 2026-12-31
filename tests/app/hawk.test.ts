@@ -185,3 +185,56 @@ describe('Hawk', () => {
     expect(calls).toBe(1);
   });
 });
+
+describe('touch handoff to autopilot', () => {
+  const camera = new Camera();
+
+  function setup() {
+    const view = new EventTarget();
+    const doc = Object.assign(new EventTarget(), { defaultView: view, hidden: false });
+    const surface = Object.assign(new EventTarget(), {
+      ownerDocument: doc,
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 320, height: 180 }),
+    });
+    const hawk = new Hawk(1, ORIGIN);
+    const stop = hawk.listen(surface as unknown as HTMLElement);
+    function touch(type: string, pointerId = 1) {
+      surface.dispatchEvent(Object.assign(new Event(type), { pointerId, pointerType: 'touch', clientX: 50, clientY: 40 }));
+    }
+    function idle() {
+      for (let i = 0; i < (IDLE_S + 1) / DT; i++) hawk.update(DT, camera, ORIGIN);
+    }
+    return { hawk, view, doc, touch, idle, stop };
+  }
+
+  it.each(['blur', 'hidden', 'detach'])('releases a held touch after %s even without pointerup', (reason) => {
+    const { hawk, view, doc, touch, idle, stop } = setup();
+    touch('pointerdown');
+    idle();
+    expect(hawk.steered).toBe(true);
+    if (reason === 'blur') view.dispatchEvent(new Event('blur'));
+    if (reason === 'hidden') {
+      doc.hidden = true;
+      doc.dispatchEvent(new Event('visibilitychange'));
+    }
+    if (reason === 'detach') stop();
+    idle();
+    touch('pointermove');
+    expect(hawk.steered).toBe(false);
+    stop();
+  });
+
+  it('keeps other fingers in control until the last captured pointer is lost', () => {
+    const { hawk, touch, idle, stop } = setup();
+    touch('pointerdown', 1);
+    touch('pointerdown', 2);
+    touch('lostpointercapture', 1);
+    idle();
+    expect(hawk.steered).toBe(true);
+    touch('lostpointercapture', 2);
+    expect(hawk.steered).toBe(true);
+    idle();
+    expect(hawk.steered).toBe(false);
+    stop();
+  });
+});
