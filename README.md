@@ -124,7 +124,8 @@ CPU reference implementations in [`src/sim/reference.ts`](src/sim/reference.ts):
 - the shared uniform layout, round-tripped through a WGSL shader byte for byte
 
 CI runs the same suite on a GPU-less runner using lavapipe (Mesa's software Vulkan driver), with
-the heavy cases scaled down. The app's pure logic (auto-tune, slider mapping, hawk autopilot,
+the heavy cases scaled down, and with `MURMURATION_REQUIRE_GPU=1` so a missing adapter fails the
+run instead of quietly skipping every GPU suite. The app's pure logic (auto-tune, slider mapping, hawk autopilot,
 formatting, the dev server's path guard) has unit tests too.
 
 ## Run it locally

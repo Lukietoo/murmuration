@@ -27,6 +27,8 @@ jobs:
       - run: npm test
         env:
           MURMURATION_CI: '1'
+          # Fail instead of silently skipping the kernel suites if no adapter shows up.
+          MURMURATION_REQUIRE_GPU: '1'
 
   build:
     needs: test
